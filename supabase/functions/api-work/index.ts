@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7"
 import { completeTask, addEvidence } from "./taskCompletion.ts"
 import { normalizeEvidenceAttachments } from "./evidenceLinks.ts"
 import { resolveProtocolId } from "./protocolLink.ts"
+import { resolveConfirmationRecipients } from "./confirmationRecipients.ts"
 
 // Reservation failures come from Postgres as `INSUFFICIENT_AVAILABLE_BALANCE: available=X, required=Y`.
 // The message is kept as is so the client can translate it and show the available balance.
@@ -334,6 +335,46 @@ serve(async (req) => {
           throw new Error(data.error || 'Failed to confirm activity')
         }
         responseData = data
+        break
+      }
+
+      case 'requestConfirmation': {
+        const { activityId } = params
+        if (!activityId) throw new Error('Missing activityId')
+
+        const { data: activity, error: fetchError } = await supabaseAdmin
+          .from('activities')
+          .select('id, title, status, requester_id, worker_id, executor_ids, validation_method')
+          .eq('id', activityId)
+          .single()
+        if (fetchError || !activity) throw new Error('Activity not found')
+
+        const isWorker = activity.worker_id === user.id || (activity.executor_ids || []).includes(user.id)
+        const isRequester = activity.requester_id === user.id
+        if (!isWorker && !isRequester) {
+          throw new Error('Forbidden: only the worker or requester can request confirmation')
+        }
+        if (activity.status !== 'pending_validation') {
+          throw new Error('Activity is not pending validation')
+        }
+
+        const recipients = await resolveConfirmationRecipients(supabaseAdmin, activity)
+        if (recipients.length === 0) throw new Error('No eligible validators found')
+
+        const notifyRes = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/notify-engine`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            event: 'activity.confirmation_requested',
+            payload: { activity_id: activity.id, title: activity.title, recipients }
+          })
+        })
+        if (!notifyRes.ok) throw new Error('Failed to send confirmation request notifications')
+
+        responseData = { success: true, recipients: recipients.length }
         break
       }
 

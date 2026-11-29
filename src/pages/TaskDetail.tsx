@@ -34,6 +34,7 @@ import {
   User,
   MapPin,
   Pencil,
+  Send,
   Paperclip as PaperclipIcon
 } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -61,6 +62,8 @@ const TaskDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [requestingConfirmation, setRequestingConfirmation] = useState(false);
+  const [confirmationRequested, setConfirmationRequested] = useState(false);
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editTitle, setEditTitle] = useState('');
@@ -225,6 +228,25 @@ const TaskDetail: React.FC = () => {
       setSnackbarOpen(true);
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const handleRequestConfirmation = async () => {
+    if (!activity) return;
+    setRequestingConfirmation(true);
+    try {
+      const { error } = await apiClient.invoke('api-work', 'requestConfirmation', { activityId: activity.id });
+      if (error) throw new Error(error);
+      setConfirmationRequested(true);
+      setSnackbarMessage(t('work.requestConfirmationSuccess') || 'Pedido de confirmação enviado aos validadores!');
+      setSnackbarSeverity('success');
+    } catch (err: any) {
+      console.error('Error requesting confirmation:', err);
+      setSnackbarMessage(err.message || t('common.error', 'Erro ao executar ação.'));
+      setSnackbarSeverity('error');
+    } finally {
+      setSnackbarOpen(true);
+      setRequestingConfirmation(false);
     }
   };
 
@@ -660,6 +682,20 @@ const TaskDetail: React.FC = () => {
                 {activity.user_has_confirmed 
                   ? (t('work.alreadyConfirmed') || 'Já Confirmado') 
                   : (isAdminForcing ? 'Forçar Confirmação (Admin)' : (t('work.confirm') || 'Confirmar Tarefa'))}
+              </Button>
+            )}
+
+            {activity.status === 'pending_validation' && (isWorker || isOwner) && (
+              <Button
+                fullWidth
+                variant="outlined"
+                size="large"
+                startIcon={requestingConfirmation ? <CircularProgress size={20} /> : <Send size={20} />}
+                onClick={handleRequestConfirmation}
+                disabled={requestingConfirmation || confirmationRequested}
+                sx={{ borderRadius: '16px', py: 1.5, fontWeight: 700 }}
+              >
+                {t('work.requestConfirmation') || 'Pedir confirmação'}
               </Button>
             )}
 

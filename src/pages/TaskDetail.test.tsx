@@ -235,3 +235,51 @@ describe('TaskDetail — confirmation by the requester or an admin who is also a
     expect(screen.getByRole('button', { name: 'work.confirm' })).toBeDisabled();
   });
 });
+
+describe('TaskDetail — request confirmation', () => {
+  const pending = {
+    ...inProgressActivity,
+    status: 'pending_validation',
+  };
+
+  const renderAs = async (userId: string, activity: unknown) => {
+    const { useAuth } = await import('../context/useAuth');
+    (useAuth as any).mockReturnValue({ user: { id: userId }, profile: { role: 'member' }, loading: false });
+    vi.mocked(apiClient.invoke).mockImplementation(((_d: string, action: string) =>
+      Promise.resolve({ data: action === 'fetchActivityDetail' ? activity : { success: true }, error: null })) as any);
+    render(
+      <MemoryRouter initialEntries={['/tasks/act-1']}>
+        <ThemeProvider theme={theme}>
+          <Routes>
+            <Route path="/tasks/:id" element={<TaskDetail />} />
+          </Routes>
+        </ThemeProvider>
+      </MemoryRouter>
+    );
+  };
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it('lets the worker request confirmation and disables the button afterwards', async () => {
+    await renderAs(WORKER_ID, pending);
+    const button = await screen.findByRole('button', { name: /work.requestConfirmation/i });
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(apiClient.invoke).toHaveBeenCalledWith('api-work', 'requestConfirmation', { activityId: 'act-1' });
+    });
+    await waitFor(() => expect(button).toBeDisabled());
+  });
+
+  it('hides the button from other members', async () => {
+    await renderAs('someone-else', pending);
+    await waitFor(() => expect(apiClient.invoke).toHaveBeenCalled());
+    await screen.findByText(/work.trustNotice|Tarefa 1/i).catch(() => null);
+    expect(screen.queryByRole('button', { name: /work.requestConfirmation/i })).not.toBeInTheDocument();
+  });
+
+  it('hides the button when the task is not pending validation', async () => {
+    await renderAs(WORKER_ID, inProgressActivity);
+    await screen.findByRole('button', { name: /work.completeTask/i });
+    expect(screen.queryByRole('button', { name: /work.requestConfirmation/i })).not.toBeInTheDocument();
+  });
+});

@@ -85,6 +85,21 @@ serve(async (req) => {
         title: { pt: 'Trabalho pronto para validação', en: 'Work ready for validation' },
         message: { pt: `O executor finalizou a tarefa "${title}" e submeteu as evidências para sua validação.`, en: `The worker finished the task "${title}" and submitted evidence for your validation.` }
       }
+    } else if (event === 'activity.confirmation_requested') {
+      recipients = payload.recipients || []
+      const taskLink = `/tasks/${payload.activity_id || payload.id}`
+      template = {
+        subject: `Confirmação Solicitada: ${title}`,
+        body: `Uma demanda concluída aguarda sua confirmação: "${title}". Acesse o sistema para validar e liberar a recompensa.`,
+        pushTitle: 'Confirmação de Tarefa',
+        pushBody: `Aguardando sua confirmação: ${title}`,
+        link: taskLink,
+        title: { pt: `Confirmação Solicitada: ${title}`, en: `Confirmation Requested: ${title}` },
+        message: {
+          pt: `Uma demanda concluída aguarda sua confirmação: "${title}". Acesse para validar.`,
+          en: `A completed demand is awaiting your confirmation: "${title}". Click to validate.`
+        }
+      }
     } else if (event === 'activity.completed') {
       recipients = payload.executor_ids && payload.executor_ids.length > 0 ? payload.executor_ids : (payload.worker_id ? [payload.worker_id] : [])
       template = {

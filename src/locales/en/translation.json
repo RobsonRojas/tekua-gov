@@ -337,6 +337,9 @@
     "forValidating": "To Validate",
     "success": "Work registered successfully!",
     "confirmSuccess": "Task confirmed!",
+    "requestConfirmation": "Request confirmation",
+    "requestConfirmationSuccess": "Confirmation request sent to validators!",
+    "requestConfirmationHint": "Ask eligible members to confirm",
     "ownWorkError": "You cannot confirm your own work.",
     "alreadyConfirmed": "You already confirmed this work.",
     "confirmRequirements": {

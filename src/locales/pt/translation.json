@@ -342,6 +342,9 @@
     "forValidating": "Para Validar",
     "success": "Trabalho registrado com sucesso!",
     "confirmSuccess": "Tarefa confirmada!",
+    "requestConfirmation": "Pedir confirmação",
+    "requestConfirmationSuccess": "Pedido de confirmação enviado aos validadores!",
+    "requestConfirmationHint": "Pedir confirmação aos membros elegíveis",
     "ownWorkError": "Você não pode confirmar seu próprio trabalho.",
     "alreadyConfirmed": "Você já confirmou este trabalho.",
     "confirmRequirements": {
