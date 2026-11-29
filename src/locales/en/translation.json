@@ -342,6 +342,8 @@
     "confirmRequirements": {
       "title": "To confirm this task",
       "notExecutor": "Someone who did not carry out the task needs to confirm it",
+      "notExecutorRequester": "Only the requester ({{requester}}) or an admin can confirm",
+      "notExecutorCommunity": "Another community member who didn't work on the task needs to confirm",
       "notConfirmedYet": "You have not confirmed this task yet",
       "met": "Met",
       "unmet": "Pending"

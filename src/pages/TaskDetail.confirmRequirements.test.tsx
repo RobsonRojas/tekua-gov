@@ -46,7 +46,7 @@ describe('TaskDetail — confirm requirements list', () => {
 
   it('lists the unmet requirement when an executor sees the disabled button', async () => {
     await setup('exec-1', task());
-    const item = await screen.findByTestId('confirm-requirement-notExecutor');
+    const item = await screen.findByTestId('confirm-requirement-notExecutorCommunity');
     expect(item.getAttribute('data-met')).toBe('false');
     const btn = screen.getByRole('button', { name: /work\.confirm|Confirmar Tarefa/i });
     expect((btn as HTMLButtonElement).disabled).toBe(true);
@@ -57,6 +57,15 @@ describe('TaskDetail — confirm requirements list', () => {
     const btn = await screen.findByRole('button', { name: /work\.confirm|Confirmar Tarefa/i });
     expect((btn as HTMLButtonElement).disabled).toBe(false);
     expect(screen.queryByTestId('confirm-requirement-notExecutor')).toBeNull();
+  });
+
+  it('shows requester-specific requirement when validation_method is requester_approval', async () => {
+    await setup('exec-1', task({
+      validation_method: 'requester_approval',
+      requester: { full_name: 'Ana Silva' },
+    }));
+    const item = await screen.findByTestId('confirm-requirement-notExecutorRequester');
+    expect(item.getAttribute('data-met')).toBe('false');
   });
 
   it('shows the already-confirmed requirement as unmet', async () => {

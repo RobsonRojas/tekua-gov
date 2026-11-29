@@ -275,6 +275,8 @@ const TaskDetail: React.FC = () => {
     isWorker: !!isWorker,
     isSelfConfirmExempt: !!isSelfConfirmExempt,
     userHasConfirmed: !!activity.user_has_confirmed,
+    validationMethod: activity.validation_method,
+    requesterName: activity.requester?.full_name || 'Tekuá',
   });
   const hasUnmetRequirements = confirmRequirements.some(r => !r.met);
 
@@ -661,7 +663,7 @@ const TaskDetail: React.FC = () => {
               </Button>
             )}
 
-            {activity.status === 'pending_validation' && canConfirm && hasUnmetRequirements && (
+            {activity.status === 'pending_validation' && (canConfirm || isWorker) && hasUnmetRequirements && (
               <ConfirmRequirementsList requirements={confirmRequirements} />
             )}
           </Box>
