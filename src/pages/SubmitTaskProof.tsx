@@ -208,10 +208,6 @@ const SubmitTaskProof: React.FC = () => {
                   </Button>
                 </Paper>
 
-                <Alert severity="success" sx={{ borderRadius: '12px' }}>
-                  {t('work.validationNotice')}
-                </Alert>
-
                 <Box sx={{ mt: 'auto', display: 'flex', gap: 2 }}>
                   <Button
                     variant="contained"

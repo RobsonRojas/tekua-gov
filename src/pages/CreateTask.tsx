@@ -184,12 +184,6 @@ const CreateTask: React.FC = () => {
               </Alert>
             </Grid>
 
-            <Grid size={{ xs: 12 }}>
-              <Alert severity="info" sx={{ borderRadius: '12px' }}>
-                {t('work.requesterApprovalNotice', 'Confirmação: o solicitante (ou um administrador) confirma o trabalho. Uma única confirmação conclui a atividade e paga a recompensa. Em regra, quem executa não confirma o próprio trabalho.')}
-              </Alert>
-            </Grid>
-
             <Grid size={{ xs: 12, md: 6 }}>
               <TextField
                 fullWidth

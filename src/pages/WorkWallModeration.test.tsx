@@ -61,7 +61,7 @@ const contribution = {
   id: 'contribution-1',
   title: { pt: 'Contribuição', en: 'Contribution' },
   type: 'contribution',
-  status: 'pending_validation',
+  status: 'completed',
   executor_ids: ['user-1'],
   worker_id: 'user-1',
 };
@@ -99,7 +99,7 @@ describe('WorkWall board columns', () => {
     expect(screen.queryByText('work.moderation')).toBeNull();
   });
 
-  it('renders the remaining Open/In Progress/For Validating/Completed columns', async () => {
+  it('renders the Open/In Progress/Completed columns without Moderation or For Validating', async () => {
     const { container } = renderWorkWall();
 
     await waitFor(() => {
@@ -108,7 +108,7 @@ describe('WorkWall board columns', () => {
 
     expect(container.querySelector('#kanban-col-open')).not.toBeNull();
     expect(container.querySelector('#kanban-col-in_progress')).not.toBeNull();
-    expect(container.querySelector('#kanban-col-pending_validation')).not.toBeNull();
+    expect(container.querySelector('#kanban-col-pending_validation')).toBeNull();
     expect(container.querySelector('#kanban-col-completed')).not.toBeNull();
   });
 
@@ -125,22 +125,21 @@ describe('WorkWall board columns', () => {
       expect(openColumn()?.textContent).toContain('Demanda Aberta');
     });
 
-    // They are not stuck in any other column.
-    const validatingText = container.querySelector('#kanban-col-pending_validation')?.textContent || '';
-    expect(validatingText).not.toContain('Tarefa Aberta');
-    expect(validatingText).not.toContain('Demanda Aberta');
+    const completedText = container.querySelector('#kanban-col-completed')?.textContent || '';
+    expect(completedText).not.toContain('Tarefa Aberta');
+    expect(completedText).not.toContain('Demanda Aberta');
   });
 
-  it('places registered contributions in the For Validating column, not Open', async () => {
+  it('places registered contributions directly in the Completed column, not Open', async () => {
     withActivities([contribution]);
 
     const { container } = renderWorkWall();
 
-    const validatingColumn = () => container.querySelector('#kanban-col-pending_validation') as HTMLElement | null;
+    const completedColumn = () => container.querySelector('#kanban-col-completed') as HTMLElement | null;
 
-    await waitFor(() => expect(validatingColumn()).not.toBeNull());
+    await waitFor(() => expect(completedColumn()).not.toBeNull());
     await waitFor(() => {
-      expect(validatingColumn()?.textContent).toContain('Contribuição');
+      expect(completedColumn()?.textContent).toContain('Contribuição');
     });
 
     const openText = container.querySelector('#kanban-col-open')?.textContent || '';

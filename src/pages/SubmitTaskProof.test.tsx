@@ -67,7 +67,7 @@ describe('SubmitTaskProof — optional evidence', () => {
     (apiClient.invoke as any).mockImplementation((_domain: string, action: string) => {
       if (action === 'fetchActivityDetail') {
         return Promise.resolve({
-          data: { id: ACTIVITY_ID, status: 'pending_validation' },
+          data: { id: ACTIVITY_ID, status: 'completed' },
           error: null,
         });
       }

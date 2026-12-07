@@ -1,6 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { getConfirmRequirements } from '../utils/confirmRequirements';
-import ConfirmRequirementsList from '../components/work/ConfirmRequirementsList';
 import { 
   Container, 
   Typography, 
@@ -14,7 +12,6 @@ import {
   CircularProgress,
   IconButton,
   Stack,
-  LinearProgress,
   Tooltip,
   Alert,
   Dialog,
@@ -34,7 +31,6 @@ import {
   User,
   MapPin,
   Pencil,
-  Send,
   Paperclip as PaperclipIcon
 } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -62,15 +58,12 @@ const TaskDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
-  const [requestingConfirmation, setRequestingConfirmation] = useState(false);
-  const [confirmationRequested, setConfirmationRequested] = useState(false);
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [editAmount, setEditAmount] = useState<number | string>('');
   const [editExecutorIds, setEditExecutorIds] = useState<string[]>([]);
-  const [editMinConfirmations, setEditMinConfirmations] = useState<number>(1);
   const [editProtocolId, setEditProtocolId] = useState<string | null>(null);
   const [protocolViewId, setProtocolViewId] = useState<string | null>(null);
   const [editBeneficiaryId, setEditBeneficiaryId] = useState<string>('');
@@ -132,7 +125,6 @@ const TaskDetail: React.FC = () => {
     setEditDescription(activity.description?.[lang] || activity.description?.pt || '');
     setEditAmount(activity.reward_amount || '');
     setEditExecutorIds(activity.executor_ids || (activity.worker_id ? [activity.worker_id] : []));
-    setEditMinConfirmations(activity.min_confirmations || 1);
     setEditProtocolId(activity.protocol?.id ?? activity.protocol_id ?? null);
     setEditBeneficiaryId(activity.beneficiary_id || 'village');
     const existingRefs = activity.attachments
@@ -160,7 +152,6 @@ const TaskDetail: React.FC = () => {
         description: editDescription,
         rewardAmount: Number(editAmount),
         executorIds: editExecutorIds,
-        minConfirmations: Number(editMinConfirmations),
         protocolId: editProtocolId,
         attachments: editAttachments,
         beneficiaryId: editBeneficiaryId === 'village' ? null : (editBeneficiaryId || null)
@@ -191,7 +182,7 @@ const TaskDetail: React.FC = () => {
       // in a single step, without any attachment.
       const { error } = await apiClient.invoke('api-work', 'completeTask', { activityId: activity.id });
       if (error) throw new Error(error);
-      setSnackbarMessage(t('work.completeTaskSuccess') || 'Tarefa concluída e enviada para validação!');
+      setSnackbarMessage(t('work.completeTaskSuccess') || 'Tarefa concluída!');
       setSnackbarSeverity('success');
       setSnackbarOpen(true);
       await fetchDetail();
@@ -213,10 +204,6 @@ const TaskDetail: React.FC = () => {
         const { error } = await apiClient.invoke('api-work', 'claimTask', { activityId: activity.id });
         if (error) throw new Error(error);
         setSnackbarMessage(t('work.claimSuccess') || 'Tarefa assumida com sucesso!');
-      } else if (activity.status === 'pending_validation') {
-        const { error } = await apiClient.invoke('api-work', 'confirmActivity', { activityId: activity.id });
-        if (error) throw new Error(error);
-        setSnackbarMessage(t('work.confirmSuccess') || 'Confirmação registrada com sucesso!');
       }
       setSnackbarSeverity('success');
       setSnackbarOpen(true);
@@ -228,25 +215,6 @@ const TaskDetail: React.FC = () => {
       setSnackbarOpen(true);
     } finally {
       setActionLoading(false);
-    }
-  };
-
-  const handleRequestConfirmation = async () => {
-    if (!activity) return;
-    setRequestingConfirmation(true);
-    try {
-      const { error } = await apiClient.invoke('api-work', 'requestConfirmation', { activityId: activity.id });
-      if (error) throw new Error(error);
-      setConfirmationRequested(true);
-      setSnackbarMessage(t('work.requestConfirmationSuccess') || 'Pedido de confirmação enviado aos validadores!');
-      setSnackbarSeverity('success');
-    } catch (err: any) {
-      console.error('Error requesting confirmation:', err);
-      setSnackbarMessage(err.message || t('common.error', 'Erro ao executar ação.'));
-      setSnackbarSeverity('error');
-    } finally {
-      setSnackbarOpen(true);
-      setRequestingConfirmation(false);
     }
   };
 
@@ -285,28 +253,11 @@ const TaskDetail: React.FC = () => {
   // The legacy evidence rows created without content (empty URL) are not shown:
   // the evidence is optional, so its absence must not be displayed as a broken item.
   const legacyEvidence = (activity.evidence || []).filter((ev: any) => !!ev?.evidence_url);
-  const confirmCount = activity.confirmations?.length || 0;
-  const threshold = activity.min_confirmations || 3;
-  const progress = (confirmCount / threshold) * 100;
-  
-  const canConfirm = activity.validation_method === 'community_consensus' || 
-                    (activity.validation_method === 'requester_approval' && (isOwner || isAdmin));
-  const isAdminForcing = isAdmin && !isOwner && activity.validation_method === 'requester_approval';
-  const isSelfConfirmExempt = isOwner || (isAdmin && activity.validation_method === 'requester_approval');
-  const confirmRequirements = getConfirmRequirements({
-    isWorker: !!isWorker,
-    isSelfConfirmExempt: !!isSelfConfirmExempt,
-    userHasConfirmed: !!activity.user_has_confirmed,
-    validationMethod: activity.validation_method,
-    requesterName: activity.requester?.full_name || 'Tekuá',
-  });
-  const hasUnmetRequirements = confirmRequirements.some(r => !r.met);
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'open': return 'primary';
       case 'in_progress': return 'warning';
-      case 'pending_validation': return 'info';
       case 'completed': return 'success';
       case 'rejected': return 'error';
       default: return 'default';
@@ -456,42 +407,6 @@ const TaskDetail: React.FC = () => {
                   </Box>
                 )}
               </Stack>
-            </Grid>
-
-            {/* Validation Progress */}
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography variant="subtitle1" fontWeight={700} gutterBottom>
-                {t('work.validation') || 'Validação'}
-              </Typography>
-              <Box sx={{ mt: 2 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2" color="text.secondary">
-                    {confirmCount} / {threshold} {t('work.confirmations')}
-                  </Typography>
-                  <Typography variant="body2" fontWeight={700}>
-                    {Math.min(100, progress).toFixed(0)}%
-                  </Typography>
-                </Box>
-                <LinearProgress 
-                  variant="determinate" 
-                  value={Math.min(100, progress)} 
-                  sx={{ height: 10, borderRadius: 5, bgcolor: 'rgba(255,255,255,0.05)' }}
-                />
-                
-                {activity.status === 'pending_validation' && isOwner && (
-                  <Button 
-                    fullWidth
-                    variant="contained"
-                    color="primary"
-                    startIcon={<CheckCircle2 />}
-                    sx={{ mt: 3, borderRadius: '12px', py: 1.5, fontWeight: 700 }}
-                    onClick={handleAction}
-                    disabled={actionLoading || activity.user_has_confirmed}
-                  >
-                    {activity.user_has_confirmed ? (t('work.alreadyConfirmed', 'Já Confirmado')) : (t('work.approveWork', 'Aprovar Trabalho'))}
-                  </Button>
-                )}
-              </Box>
             </Grid>
           </Grid>
 
@@ -667,41 +582,6 @@ const TaskDetail: React.FC = () => {
                 {t('work.attachEvidence') || 'Anexar evidência (opcional)'}
               </Button>
             )}
-
-            {activity.status === 'pending_validation' && canConfirm && (
-              <Button 
-                fullWidth 
-                variant="contained" 
-                size="large"
-                color={isAdminForcing ? "error" : "primary"}
-                startIcon={<CheckCircle2 />}
-                onClick={handleAction}
-                disabled={actionLoading || hasUnmetRequirements}
-                sx={{ borderRadius: '16px', py: 2, fontSize: '1.1rem', fontWeight: 700 }}
-              >
-                {activity.user_has_confirmed 
-                  ? (t('work.alreadyConfirmed') || 'Já Confirmado') 
-                  : (isAdminForcing ? 'Forçar Confirmação (Admin)' : (t('work.confirm') || 'Confirmar Tarefa'))}
-              </Button>
-            )}
-
-            {activity.status === 'pending_validation' && (isWorker || isOwner) && (
-              <Button
-                fullWidth
-                variant="outlined"
-                size="large"
-                startIcon={requestingConfirmation ? <CircularProgress size={20} /> : <Send size={20} />}
-                onClick={handleRequestConfirmation}
-                disabled={requestingConfirmation || confirmationRequested}
-                sx={{ borderRadius: '16px', py: 1.5, fontWeight: 700 }}
-              >
-                {t('work.requestConfirmation') || 'Pedir confirmação'}
-              </Button>
-            )}
-
-            {activity.status === 'pending_validation' && (canConfirm || isWorker) && hasUnmetRequirements && (
-              <ConfirmRequirementsList requirements={confirmRequirements} />
-            )}
           </Box>
         </Paper>
 
@@ -760,17 +640,6 @@ const TaskDetail: React.FC = () => {
                   O valor definido será depositado na carteira de cada um dos executores. Este valor não é dividido entre os executores; cada um recebe o valor integral.
                 </Alert>
                 <ProtocolSelect value={editProtocolId} onChange={setEditProtocolId} current={activity.protocol || null} />
-                {activity.validation_method === 'community_consensus' && (
-                  <TextField
-                    fullWidth
-                    label={t('work.minConfirmations') || 'Número de Confirmações'}
-                    type="number"
-                    value={editMinConfirmations}
-                    onChange={(e) => setEditMinConfirmations(Number(e.target.value))}
-                    required
-                    InputProps={{ inputProps: { min: 1 } }}
-                  />
-                )}
                 <Autocomplete
                   options={beneficiaryOptions}
                   getOptionLabel={(option) => option.full_name || option.email || ''}

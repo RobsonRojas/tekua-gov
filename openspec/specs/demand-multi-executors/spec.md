@@ -19,8 +19,8 @@ The system SHALL notify all assigned executors when a demand is created or its s
 - **THEN** the system SHALL trigger an in-app notification and an email to each of the assigned executors, containing a direct link to the demand details.
 
 #### Scenario: Notification on demand completion
-- **WHEN** a demand is confirmed as completed by the requester or admin
-- **THEN** the system SHALL trigger an in-app notification and an email to each of the assigned executors.
+- **WHEN** a demand is completed by an executor (or admin) directly to `completed`
+- **THEN** the system SHALL trigger an in-app notification and an email to each of the assigned executors and pay out the reward immediately without waiting for requester or admin confirmation.
 
 ### Requirement: Wallet Deposit Notice in Demand Forms
 The system SHALL display a notice in the demand creation and demand edit forms informing users that the defined reward value will be deposited into each executor's wallet and will NOT be divided among the executors: "O valor definido será depositado na carteira de cada um dos executores. Este valor não é dividido entre os executores; cada um recebe o valor integral."

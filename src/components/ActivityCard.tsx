@@ -9,7 +9,6 @@ import {
   Avatar, 
   Stack, 
   Tooltip,
-  LinearProgress,
   IconButton,
   Snackbar,
   Alert,
@@ -25,7 +24,6 @@ import {
   Trophy, 
   CheckCircle2, 
   PlayCircle,
-  CheckCircle,
   Share2,
   Flame,
   Star,
@@ -64,14 +62,7 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, onRefresh, highli
   const title = activity.title?.[lang] || activity.title?.pt || 'Untitled';
   const description = activity.description?.[lang] || activity.description?.pt || 'No description';
   
-  const isOwner = user?.id === activity.requester_id;
   const isWorker = user?.id === activity.worker_id || (activity.executor_ids && activity.executor_ids.includes(user?.id));
-  const isAdmin = profile?.roles?.includes('admin') || profile?.role === 'admin';
-  const canConfirm = activity.validation_method === 'community_consensus' || 
-                    (activity.validation_method === 'requester_approval' && (isOwner || isAdmin));
-  const confirmCount = activity.confirmations?.[0]?.count || 0;
-  const threshold = activity.min_confirmations || 3;
-  const progress = (confirmCount / threshold) * 100;
 
   const handleAction = async () => {
     setLoading(true);
@@ -80,11 +71,6 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, onRefresh, highli
         const { error } = await apiClient.invoke('api-work', 'claimTask', { activityId: activity.id });
         if (error) throw new Error(error);
         setLocalStatus('in_progress');
-      } else if (localStatus === 'pending_validation') {
-        const { error } = await apiClient.invoke('api-work', 'confirmActivity', { activityId: activity.id });
-        if (error) throw new Error(error);
-        // We don't know the exact new status (could be completed or still pending_validation)
-        // so we rely on the refresh, but for 'claimTask' it's definitely 'in_progress'
       }
       onRefresh();
     } catch (err) {
@@ -111,8 +97,8 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, onRefresh, highli
     try {
       const { error } = await apiClient.invoke('api-work', 'completeTask', { activityId: activity.id });
       if (error) throw new Error(error);
-      setLocalStatus('pending_validation');
-      setSnackbarMessage(t('work.completeTaskSuccess', 'Tarefa concluída e enviada para validação!'));
+      setLocalStatus('completed');
+      setSnackbarMessage(t('work.completeTaskSuccess', 'Tarefa concluída!'));
       setSnackbarOpen(true);
       onRefresh();
     } catch (err: any) {
@@ -339,30 +325,6 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, onRefresh, highli
           </Box>
         )}
 
-        <Box sx={{ mb: 2 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.75, alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
-            <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.85)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 0.5, fontSize: '0.75rem' }}>
-              {t('work.confirmations')}: {confirmCount} / {threshold}
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#10b981', fontWeight: 800, fontSize: '0.75rem' }}>
-               {Math.min(100, progress).toFixed(0)}%
-            </Typography>
-          </Box>
-          <LinearProgress 
-            variant="determinate" 
-            value={Math.min(100, progress)} 
-            sx={{ 
-              height: 6, 
-              borderRadius: 3, 
-              bgcolor: 'rgba(255,255,255,0.1)',
-              '& .MuiLinearProgress-bar': {
-                bgcolor: '#10b981',
-                borderRadius: 3
-              }
-            }}
-          />
-        </Box>
-
         <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" sx={{ mb: 2, flexWrap: 'wrap', gap: 0.5 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
             <Avatar sx={{ width: 22, height: 22, bgcolor: '#10b981', color: '#ffffff', fontSize: '0.7rem' }}>
@@ -438,35 +400,6 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, onRefresh, highli
             >
               {t('work.completeTask', 'Concluir Tarefa')}
             </Button>
-          )}
-
-          {localStatus === 'pending_validation' && canConfirm && (
-            <Tooltip title={isWorker ? t('work.ownWorkError') : ''}>
-              <Box>
-                <Button 
-                  fullWidth 
-                  size="small"
-                  variant="outlined"
-                  startIcon={<CheckCircle size={16} />}
-                  onClick={handleAction}
-                  disabled={loading || isWorker || activity.user_has_confirmed}
-                  sx={{ 
-                    borderColor: '#10b981',
-                    color: '#10b981',
-                    bgcolor: 'rgba(16, 185, 129, 0.08)',
-                    borderRadius: '12px', 
-                    py: 1, 
-                    fontSize: '0.82rem', 
-                    fontWeight: 800, 
-                    textTransform: 'none',
-                    '&:hover': { bgcolor: 'rgba(16, 185, 129, 0.18)', borderColor: '#10b981' },
-                    '&.Mui-disabled': { borderColor: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.3)', bgcolor: 'transparent' }
-                  }}
-                >
-                  {activity.user_has_confirmed ? 'Já Confirmado' : t('work.confirm')}
-                </Button>
-              </Box>
-            </Tooltip>
           )}
 
         </Box>

@@ -47,9 +47,9 @@ const minConfLabel = /Número de Confirmações|work\.minConfirmations/;
 describe('TaskDetail — edição', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('mostra o número de confirmações só com confirmação pela comunidade', async () => {
+  it('não mostra o número de confirmações com confirmação pela comunidade', async () => {
     await renderWith({ ...base, validation_method: 'community_consensus' });
-    expect(screen.getByLabelText(minConfLabel, { exact: false })).toBeInTheDocument();
+    expect(screen.queryByLabelText(minConfLabel, { exact: false })).toBeNull();
   });
 
   it('não mostra o número de confirmações com aprovação do solicitante', async () => {

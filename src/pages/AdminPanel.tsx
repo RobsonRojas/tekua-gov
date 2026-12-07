@@ -111,7 +111,6 @@ const AdminPanel: React.FC = () => {
   });
 
   const [mobileMenuAnchorEl, setMobileMenuAnchorEl] = useState<null | HTMLElement>(null);
-  const [threshold, setThreshold] = useState<number>(3);
   const [defaultAiModel, setDefaultAiModel] = useState<string>('gemini-1.5-flash');
   const [frequencies, setFrequencies] = useState<any>({
     urgent_important: '1 hour',
@@ -169,7 +168,6 @@ const AdminPanel: React.FC = () => {
       const { data, error } = await apiClient.invoke('api-governance', 'fetchSettings');
       if (!error && data) {
         // Handle singleton config structure
-        setThreshold(data.min_contribution_confirmations || 3);
         if (data.default_ai_model) {
           setDefaultAiModel(data.default_ai_model);
         }
@@ -200,7 +198,6 @@ const AdminPanel: React.FC = () => {
 
       const { error } = await apiClient.invoke('api-governance', 'saveConfig', {
         config: { 
-          min_contribution_confirmations: threshold,
           default_ai_model: defaultAiModel,
           task_reminder_frequencies: frequencies
         }
@@ -785,9 +782,6 @@ const AdminPanel: React.FC = () => {
             <Typography variant="h4" color="primary.main" gutterBottom fontWeight={600}>
               {t('governance.config')}
             </Typography>
-            <Typography variant="body1" color="text.secondary">
-              {t('governance.thresholdDesc')}
-            </Typography>
           </Box>
           <Paper 
             elevation={0}
@@ -799,15 +793,6 @@ const AdminPanel: React.FC = () => {
             }}
           >
             <Stack spacing={3} sx={{ maxWidth: 400 }}>
-            <TextField
-              label={t('governance.threshold')}
-              type="number"
-              value={threshold}
-              onChange={(e) => setThreshold(Number(e.target.value))}
-              InputProps={{ inputProps: { min: 1, max: 20 } }}
-              fullWidth
-            />
-
             <Divider sx={{ my: 2 }}>
               <Chip label="Configuração de IA" size="small" />
             </Divider>

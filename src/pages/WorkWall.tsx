@@ -163,14 +163,6 @@ const WorkWall: React.FC = () => {
       borderColor: 'rgba(234, 179, 8, 0.15)'
     },
     {
-      id: 'pending_validation',
-      statuses: ['pending_validation'],
-      title: t('work.forValidating') || 'Para Validar',
-      color: '#a855f7',
-      bgColor: 'rgba(168, 85, 247, 0.04)',
-      borderColor: 'rgba(168, 85, 247, 0.15)'
-    },
-    {
       id: 'completed',
       statuses: ['completed'],
       title: t('work.completed') || 'Concluídas',
@@ -182,7 +174,7 @@ const WorkWall: React.FC = () => {
 
   // Group activities into columns
   const searchedActivities = useMemo(
-    () => filterActivitiesBySearch(rawActivities, debouncedSearch, (status) => t(`work.${status === 'pending_validation' ? 'forValidating' : status}`, '')),
+    () => filterActivitiesBySearch(rawActivities, debouncedSearch, (status) => t(`work.${status}`, '')),
     [rawActivities, debouncedSearch, t]
   );
 
@@ -200,18 +192,11 @@ const WorkWall: React.FC = () => {
         if (apiErr) throw new Error(typeof apiErr === 'string' ? apiErr : (apiErr as any).message || 'Erro ao assumir tarefa.');
         setSnackbarState({ open: true, message: t('work.taskClaimedSuccess') || 'Tarefa assumida com sucesso!', severity: 'success' });
         refetch();
-      } else if (targetColumnId === 'pending_validation' && sourceStatus === 'in_progress') {
-        // Complete the task. The evidence is optional (mutual-trust principle),
-        // so the task is completed in a single step without any attachment.
+      } else if (targetColumnId === 'completed' && sourceStatus === 'in_progress') {
+        // Complete the task directly (no confirmation/approval gate).
         const { error: apiErr } = await apiClient.invoke('api-work', 'completeTask', { activityId });
         if (apiErr) throw new Error(typeof apiErr === 'string' ? apiErr : (apiErr as any).message || 'Erro ao concluir tarefa.');
-        setSnackbarState({ open: true, message: t('work.completeTaskSuccess') || 'Tarefa concluída e enviada para validação!', severity: 'success' });
-        refetch();
-      } else if (targetColumnId === 'completed' && sourceStatus === 'pending_validation') {
-        // Confirm activity
-        const { error: apiErr } = await apiClient.invoke('api-work', 'confirmActivity', { activityId });
-        if (apiErr) throw new Error(typeof apiErr === 'string' ? apiErr : (apiErr as any).message || 'Erro ao confirmar tarefa.');
-        setSnackbarState({ open: true, message: t('work.confirmationSuccess') || 'Confirmação registrada com sucesso!', severity: 'success' });
+        setSnackbarState({ open: true, message: t('work.completeTaskSuccess') || 'Tarefa concluída!', severity: 'success' });
         refetch();
       } else {
         setSnackbarState({

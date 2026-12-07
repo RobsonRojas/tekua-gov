@@ -71,7 +71,7 @@ describe('WorkWall Component', () => {
     });
   });
 
-  it('should complete the task in a single step when it is dragged to "Para Validar"', async () => {
+  it('should complete the task in a single step when it is dragged to "Concluídas"', async () => {
     (apiClient.invoke as any).mockImplementation((_domain: string, action: string) => {
       if (action === 'fetchActivities') {
         return Promise.resolve({ data: mockActivities, error: null });
@@ -92,7 +92,7 @@ describe('WorkWall Component', () => {
       expect(screen.getByText('Tarefa 2')).toBeDefined();
     });
 
-    const column = document.getElementById('kanban-col-pending_validation');
+    const column = document.getElementById('kanban-col-completed');
     expect(column).toBeTruthy();
 
     fireEvent.drop(column as HTMLElement, {

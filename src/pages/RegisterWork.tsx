@@ -351,13 +351,8 @@ const RegisterWork: React.FC = () => {
             )}
 
             <Grid size={{ xs: 12 }}>
-              <Alert severity="info" sx={{ borderRadius: '12px', mb: 1 }}>
-                {t('work.registerValidationNotice', 'Ao enviar, seu trabalho vai direto para a coluna "Para Validar" do Mural, onde os validadores o confirmam. Ele não passa pelas colunas Aberta e Em Execução.')}
-              </Alert>
               <Alert severity="info" sx={{ borderRadius: '12px' }}>
-                {beneficiaryType === 'member'
-                  ? t('work.registerConfirmNoticeMember', 'Quem confirma: somente o membro indicado como beneficiário ou um administrador. Uma única confirmação conclui a atividade e paga a recompensa.')
-                  : t('work.registerConfirmNoticeTekua', 'Quem confirma: membros da Vila e do Conselho. A atividade é concluída ao atingir o número de confirmações definido pela Governança.')}
+                {t('work.registerDirectNotice', 'Ao enviar, seu trabalho é registrado diretamente como concluído e a recompensa em Surreais é paga imediatamente.')}
               </Alert>
             </Grid>
 

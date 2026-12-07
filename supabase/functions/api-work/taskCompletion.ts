@@ -14,7 +14,7 @@
 import { normalizeEvidenceAttachments } from './evidenceLinks.ts'
 
 export const TASK_SOURCE_STATUS = 'in_progress'
-export const TASK_TARGET_STATUS = 'pending_validation'
+export const TASK_TARGET_STATUS = 'completed'
 
 export const TASK_FLOW_ERRORS = {
   activityNotFound: 'activity_not_found',
@@ -63,6 +63,7 @@ export interface ActorContext {
  */
 export interface QueryClient {
   from(table: string): any
+  rpc?: (fn: string, params?: Record<string, any>) => Promise<{ data?: any; error: any }>
 }
 
 export class TaskFlowError extends Error {
@@ -167,11 +168,11 @@ export async function recordEvidence(
 }
 
 /**
- * Completes a task: moves it from `in_progress` to `pending_validation`.
+ * Completes a task: moves it directly from `in_progress` to `completed` and
+ * triggers immediate payout via the `complete_activity` RPC when available.
  *
  * The evidence is optional — a task is completed even when the member attaches
- * nothing. The status is guarded by `.eq('status', 'in_progress')` so a task can
- * never be completed twice.
+ * nothing.
  */
 export async function completeTask(
   client: QueryClient,
@@ -199,6 +200,16 @@ export async function completeTask(
   }
 
   await recordEvidence(client, actor.userId, activity.id as string, params)
+
+  if (typeof client.rpc === 'function') {
+    const { error } = await client.rpc('complete_activity', {
+      p_activity_id: activity.id,
+    })
+
+    if (error) throw error
+
+    return { success: true, activityId: activity.id as string, status: TASK_TARGET_STATUS }
+  }
 
   const { data, error } = await client
     .from('activities')

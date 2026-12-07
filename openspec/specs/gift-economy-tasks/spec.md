@@ -15,15 +15,15 @@ O sistema SHALL permitir que membros acessem um quadro central para cadastrar e 
 - **THEN** o status muda para "Em Execução" e os nomes de todos os executores selecionados (array `executor_ids`) são vinculados à tarefa.
 
 ### Requirement: Economia Surreal e Provas
-O sistema SHALL garantir o reconhecimento do valor do trabalho através da moeda Surreal, com evidências físicas opcionais, estendendo as recompensas a todos os executores envolvidos. O envio de prova (foto) é opcional para concluir a tarefa.
+O sistema SHALL garantir o reconhecimento do valor do trabalho através da moeda Surreal, com evidências físicas opcionais, estendendo as recompensas a todos os executores envolvidos. O envio de prova (foto) é opcional para concluir a tarefa, e a conclusão ou registro do trabalho efetua o pagamento imediatamente sem etapa de aprovação ou confirmação.
 
 #### Scenario: Envio de Prova Georreferenciada
 - **WHEN** o executor clica em "Concluir Tarefa" e, opcionalmente, anexa uma foto.
-- **THEN** quando uma foto é anexada, o sistema SHALL capturar as coordenadas de GPS no momento do upload e enviar para validação do requisitante; quando nenhuma prova é anexada, o sistema SHALL permitir a conclusão da tarefa e o envio para validação mesmo assim.
+- **THEN** quando uma foto é anexada, o sistema SHALL capturar as coordenadas de GPS no momento do upload, concluir a tarefa diretamente como `completed` e efetuar o pagamento; quando nenhuma prova é anexada, o sistema SHALL concluir a tarefa e efetuar o pagamento mesmo assim.
 
 #### Scenario: Pagamento Virtual (Wallet)
-- **WHEN** o requisitante ou administrador confirma a execução do trabalho.
-- **THEN** o sistema SHALL criar (emitir a partir da Tesouraria) e creditar o valor TOTAL em Surreais correspondente na carteira (Wallet) de **CADA UM** dos executores vinculados à tarefa, e registrar as transações no ledger de forma vinculada ao ID da atividade correspondente.
+- **WHEN** o executor conclui uma tarefa em execução ou um membro registra um trabalho realizado.
+- **THEN** o sistema SHALL marcar a atividade como `completed` imediatamente e creditar o valor TOTAL em Surreais correspondente na carteira (Wallet) de **CADA UM** dos executores vinculados à atividade (via reserva de Surreais do beneficiário membro ou emissão da Tesouraria), registrando as transações no ledger de forma vinculada ao ID da atividade correspondente, sem aguardar confirmação ou aprovação.
 
 ### Requirement: Cobertura de Testes Automatizados
 O sistema SHALL possuir testes automatizados para garantir a estabilidade das funcionalidades.
