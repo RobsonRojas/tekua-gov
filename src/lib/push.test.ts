@@ -21,7 +21,7 @@ describe('inscrição push', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useAuth).mockReturnValue({ user: { id: 'u1' } } as unknown as ReturnType<typeof useAuth>);
+    vi.mocked(useAuth).mockReturnValue({ user: { id: 'u1' }, profile: { id: 'u1' } } as unknown as ReturnType<typeof useAuth>);
     vi.stubGlobal('Notification', { permission: 'granted' });
     vi.stubGlobal('PushManager', {});
     vi.stubEnv('VITE_VAPID_PUBLIC_KEY', 'BEl62iUY');
@@ -48,6 +48,13 @@ describe('inscrição push', () => {
         p256dhKey: 'p',
       })
     );
+  });
+
+  it('espera o perfil carregar antes de renovar', () => {
+    vi.mocked(useAuth).mockReturnValue({ user: { id: 'u1' }, profile: null } as unknown as ReturnType<typeof useAuth>);
+    renderHook(() => usePushSubscriptionSync());
+
+    expect(apiClient.invoke).not.toHaveBeenCalled();
   });
 
   it('não renova sem permissão concedida', () => {

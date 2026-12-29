@@ -19,7 +19,7 @@
 
 ## 4. Publicação e teste (cada passo em produção com confirmação)
 
-- [ ] 4.1 Criar os secrets `VAPID_PUBLIC_KEY` e `NOTIFY_ENGINE_SECRET`
+- [x] 4.1 Criar os secrets `VAPID_PUBLIC_KEY` e `NOTIFY_ENGINE_SECRET`
 - [x] 4.2 Publicar as funções (chamadores antes do `notify-engine`) e o frontend
 - [ ] 4.3 Ativar notificações em um Android, enviar um evento de teste a um único usuário e conferir entrega, ícone e clique
 
