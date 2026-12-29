@@ -7,7 +7,6 @@ import {
   Bot,
   Wrench,
   Gift,
-  HandHeart,
   Scale
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -48,11 +47,8 @@ export const useNavigation = () => {
       label: t('gifts.area'),
       icon: <Gift size={20} />,
     },
-    {
-      path: '/praca',
-      label: t('layout.needs', 'Praça'),
-      icon: <HandHeart size={20} />,
-    },
+    // Praça das Necessidades oculta do menu até publicar a migração e a função api-needs
+    // (tarefa 4.4 de add-praca-das-necessidades). A rota /praca continua ativa para testes.
     {
       path: '/ai-agent',
       label: t('ai.nav'),
