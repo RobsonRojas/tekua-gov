@@ -3,6 +3,7 @@ import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "https://es
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4"
 import { checkRateLimit, getResponseHeaders } from "../_shared/security.ts"
 import { AssistantMode, DRAFT_TOOL_NAME, WORK_WALL_GUIDE, functionDeclarationsFor, validateActivityDraft } from "./workWall.ts"
+import { EXTRACTION_SYSTEM_PROMPT, checkTranscript, extractionDeclaration, findExtractionCall, parseExtraction, wrapTranscript } from "./meetingExtraction.ts"
 
 const corsHeaders = getResponseHeaders();
 
@@ -36,6 +37,51 @@ async function getFallbackModels(apiKey: string): Promise<string[]> {
     console.error('ai-handler: Error fetching models, using hardcoded fallback', error);
     return ['gemini-3.6-flash', 'gemini-1.5-flash']; // Last resort hardcoded
   }
+}
+
+const json = (payload: unknown, status = 200) =>
+  new Response(JSON.stringify(payload), { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status })
+
+/** Modo `meeting-extract`: devolve rascunhos em JSON. Nunca grava nem registra a transcrição. */
+async function extractMeeting(supabaseClient: any, apiKey: string, userId: string, transcript: unknown) {
+  const checked = checkTranscript(transcript)
+  if (!checked.ok) return json({ error: checked.error }, 400)
+
+  const rateLimit = await checkRateLimit(supabaseClient, { key: `ai:meeting:${userId}`, limit: 5, windowSeconds: 600 })
+  if (!rateLimit.allowed) return json({ error: 'MEETING_RATE_LIMIT' }, 429)
+
+  const { data: settings } = await supabaseClient
+    .from('governance_settings').select('default_ai_model').eq('id', 'current').single()
+  const preferred = settings?.default_ai_model || 'gemini-1.5-flash'
+  const fallbacks = await getFallbackModels(apiKey)
+  // Poucas tentativas: cada uma processa a transcrição inteira.
+  const models = [preferred, ...fallbacks.filter((m) => m !== preferred)].slice(0, 3)
+  const genAI = new GoogleGenerativeAI(apiKey)
+
+  for (const modelName of models) {
+    try {
+      const model = genAI.getGenerativeModel({
+        model: modelName,
+        systemInstruction: EXTRACTION_SYSTEM_PROMPT,
+        tools: [{ functionDeclarations: [extractionDeclaration as any] }],
+        safetySettings: [
+          { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+          { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+          { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+          { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+        ],
+      })
+      const result = await model.generateContent(wrapTranscript(checked.text))
+      const call = findExtractionCall(result.response.candidates?.[0]?.content?.parts as any)
+      const drafts = call ? parseExtraction(call.args, checked.text) : null
+      if (drafts) return json({ drafts })
+      console.error(`ai-handler: meeting extraction returned no valid draft list (${modelName})`)
+    } catch (e: any) {
+      // Somente o tipo do erro: a mensagem pode repetir trechos da transcrição.
+      console.error(`ai-handler: meeting extraction failed (${modelName}): ${e?.name ?? 'Error'} ${e?.status ?? ''}`)
+    }
+  }
+  return json({ error: 'MEETING_AI_UNAVAILABLE' }, 502)
 }
 
 serve(async (req) => {
@@ -80,6 +126,12 @@ serve(async (req) => {
       })
     }
 
+    const body = await req.json().catch(() => ({}));
+
+    if (body?.mode === 'meeting-extract') {
+      return await extractMeeting(supabaseClient, API_KEY, user.id, body.transcript)
+    }
+
     // 3. Rate Limiting
     const rateLimit = await checkRateLimit(supabaseClient, {
       key: `ai:chat:${user.id}`,
@@ -94,7 +146,6 @@ serve(async (req) => {
       })
     }
 
-    const body = await req.json().catch(() => ({}));
     const { messages, systemInstruction: documentContext, mode: requestedMode } = body;
     // Modo do mural (work-wall-assistant): só este modo recebe o guia do mural e a ferramenta de rascunho.
     const mode: AssistantMode = requestedMode === 'work-wall' ? 'work-wall' : 'default';

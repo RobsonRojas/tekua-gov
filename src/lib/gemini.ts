@@ -235,3 +235,37 @@ export const chatWithJRAgent = async (
   };
 };
 
+
+export interface ExtractedDraft {
+  type: 'task' | 'demand';
+  title: string;
+  description: string;
+  excerpt: string;
+  assignees: string[];
+  rewardAmount: number | null;
+}
+
+/** Envia a transcrição ao modo `meeting-extract`. Devolve rascunhos; nada é gravado. */
+export const extractMeetingActivities = async (transcript: string): Promise<ExtractedDraft[]> => {
+  const token = await getValidToken();
+  const baseUrl = import.meta.env.VITE_SUPABASE_URL;
+  if (!baseUrl) {
+    throw new Error('VITE_SUPABASE_URL is not defined');
+  }
+
+  const response = await fetch(`${baseUrl}/functions/v1/ai-handler`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+      'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
+    },
+    body: JSON.stringify({ mode: 'meeting-extract', transcript }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !Array.isArray(data.drafts)) {
+    throw new Error(data.error || `HTTP Error ${response.status}`);
+  }
+  return data.drafts as ExtractedDraft[];
+};

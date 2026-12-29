@@ -12,6 +12,7 @@ import {
   DialogContent
 } from '@mui/material';
 import WorkWallAssistant from '../components/workwall/WorkWallAssistant';
+import MeetingTranscriptDialog from '../components/workwall/MeetingTranscriptDialog';
 import { 
   Add as AddIcon, 
   Refresh as RefreshIcon,
@@ -82,6 +83,7 @@ const WorkWall: React.FC = () => {
 
   const [filters, setFilters] = useState<WorkFilterValues>(() => loadStoredFilters());
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [meetingOpen, setMeetingOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
 
@@ -272,6 +274,9 @@ const WorkWall: React.FC = () => {
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5, width: { xs: '100%', sm: 'auto' } }}>
           <Button variant="outlined" onClick={() => setAssistantOpen(true)}>
             {t('workWallAssistant.open', 'Assistente do mural')}
+          </Button>
+          <Button variant="outlined" onClick={() => setMeetingOpen(true)}>
+            {t('meetingTranscript.open', 'Tarefas da reunião')}
           </Button>
           <Button 
             variant="contained" 
@@ -471,6 +476,8 @@ const WorkWall: React.FC = () => {
           <WorkWallAssistant />
         </DialogContent>
       </Dialog>
+
+      {meetingOpen && <MeetingTranscriptDialog onClose={() => setMeetingOpen(false)} onCreated={refetch} />}
     </>
   );
 };

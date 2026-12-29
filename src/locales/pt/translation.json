@@ -820,5 +820,41 @@
       "door": "Este pedido não aceita essa porta.",
       "payment": "Declare o pagamento em Reais para confirmar."
     }
+  },
+  "meetingTranscript": {
+    "open": "Tarefas da reunião",
+    "title": "Tarefas a partir de uma reunião",
+    "transcript": "Transcrição",
+    "upload": "Enviar arquivo",
+    "privacy": "O texto será processado por um serviço externo de IA (Google Gemini). Ele não é armazenado pela plataforma. Evite enviar dados sensíveis.",
+    "aware": "Estou ciente e posso compartilhar esta transcrição",
+    "analyze": "Analisar",
+    "analyzing": "Analisando…",
+    "close": "Fechar",
+    "back": "Voltar ao texto",
+    "create": "Criar selecionados",
+    "none": "Nenhuma tarefa ou demanda foi encontrada.",
+    "include": "Criar este item",
+    "incomplete": "Incompleto",
+    "duplicate": "Já existe no mural",
+    "view": "Ver atividade",
+    "fieldTitle": "Título",
+    "fieldDescription": "Descrição",
+    "fieldType": "Tipo",
+    "task": "Tarefa (paga pela Tekuá)",
+    "demand": "Demanda (paga por um membro)",
+    "fieldReward": "Recompensa (Surreais)",
+    "fieldBeneficiary": "Beneficiário",
+    "executors": "Executores sugeridos",
+    "cited": "Citados na reunião:",
+    "errors": {
+      "balance": "Saldo do beneficiário insuficiente. Disponível:",
+      "empty": "Cole ou envie uma transcrição.",
+      "tooLong": "A transcrição passa de 100.000 caracteres.",
+      "rateLimit": "Limite de análises atingido. Aguarde alguns minutos.",
+      "ai": "A IA não conseguiu analisar agora. Tente novamente.",
+      "forbidden": "Você não pode indicar outro membro como beneficiário.",
+      "file": "Formato não suportado. Aceitos:"
+    }
   }
 }

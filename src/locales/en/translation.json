@@ -815,5 +815,41 @@
       "door": "This request does not accept that option.",
       "payment": "Declare the payment in Reais to confirm."
     }
+  },
+  "meetingTranscript": {
+    "open": "Meeting tasks",
+    "title": "Tasks from a meeting",
+    "transcript": "Transcript",
+    "upload": "Upload file",
+    "privacy": "The text will be processed by an external AI service (Google Gemini). The platform does not store it. Avoid sending sensitive data.",
+    "aware": "I understand and may share this transcript",
+    "analyze": "Analyze",
+    "analyzing": "Analyzing…",
+    "close": "Close",
+    "back": "Back to the text",
+    "create": "Create selected",
+    "none": "No tasks or demands were found.",
+    "include": "Create this item",
+    "incomplete": "Incomplete",
+    "duplicate": "Already on the wall",
+    "view": "View activity",
+    "fieldTitle": "Title",
+    "fieldDescription": "Description",
+    "fieldType": "Type",
+    "task": "Task (paid by Tekuá)",
+    "demand": "Demand (paid by a member)",
+    "fieldReward": "Reward (Surreais)",
+    "fieldBeneficiary": "Beneficiary",
+    "executors": "Suggested executors",
+    "cited": "Mentioned in the meeting:",
+    "errors": {
+      "balance": "Not enough beneficiary balance. Available:",
+      "empty": "Paste or upload a transcript.",
+      "tooLong": "The transcript exceeds 100,000 characters.",
+      "rateLimit": "Analysis limit reached. Wait a few minutes.",
+      "ai": "The AI could not analyze it now. Try again.",
+      "forbidden": "You cannot name another member as beneficiary.",
+      "file": "Unsupported format. Accepted:"
+    }
   }
 }
