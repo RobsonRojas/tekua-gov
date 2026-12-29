@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7"
 import { checkRateLimit, getResponseHeaders } from "../_shared/security.ts"
 import { effectiveVisibility, validateGratitude, validateSentiment } from "./giftGratitude.ts"
+import { mergeGratitude } from "./needGratitude.ts"
 
 const corsHeaders = getResponseHeaders();
 
@@ -234,7 +235,20 @@ serve(async (req) => {
           .limit(100)
 
         if (error) throw error
-        responseData = data
+
+        // Gratidões da Praça das Necessidades: sempre públicas e imutáveis.
+        const { data: needRows, error: needError } = await supabaseClient
+          .from('need_gratitude')
+          .select(`
+            id, created_at, title, message, need_id,
+            requester:profiles!requester_id (full_name),
+            provider:profiles!provider_id (full_name)
+          `)
+          .order('created_at', { ascending: false })
+          .limit(100)
+
+        if (needError) throw needError
+        responseData = mergeGratitude(data ?? [], needRows ?? [])
         break
       }
 

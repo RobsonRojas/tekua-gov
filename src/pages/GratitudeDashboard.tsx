@@ -5,6 +5,7 @@ import { apiClient } from '../lib/api';
 
 interface GratitudeRow {
   id: string;
+  source?: 'gift' | 'need';
   created_at: string;
   thanks_message: string | null;
   thanks_emojis: string[] | null;
@@ -43,7 +44,7 @@ const GratitudeDashboard: React.FC = () => {
         {t('gratitude.dashboardTitle', 'Gratidões da comunidade')}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        {t('gratitude.dashboardIntro', 'Agradecimentos públicos pelas dádivas utilizadas. Quem registrou pode tornar o próprio agradecimento privado a qualquer momento.')}
+        {t('gratitude.dashboardIntro', 'Agradecimentos públicos da comunidade. Os de dádivas podem ser tornados privados por quem registrou; os da Praça das Necessidades são permanentes.')}
       </Typography>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -57,6 +58,7 @@ const GratitudeDashboard: React.FC = () => {
           <Paper key={row.id} variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
             <Typography variant="caption" color="text.secondary">
               {new Date(row.created_at).toLocaleDateString(i18n.language)}
+              {row.source === 'need' && ` · ${t('gratitude.fromSquare', 'Praça das Necessidades')}`}
             </Typography>
             <Typography variant="body1" sx={{ my: 0.5, whiteSpace: 'pre-wrap' }}>
               {row.thanks_message}

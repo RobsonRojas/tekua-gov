@@ -38,6 +38,8 @@ const TaskDetail = lazy(() => import('./pages/TaskDetail'));
 const SharingMarketplace = lazy(() => import('./pages/Sharing/index'));
 const SharingItemDetail = lazy(() => import('./pages/Sharing/SharingItemDetail'));
 const GiftsArea = lazy(() => import('./pages/GiftsArea'));
+const Needs = lazy(() => import('./pages/Needs'));
+const NeedDetail = lazy(() => import('./pages/NeedDetail'));
 const JusticaRestaurativa = lazy(() => import('./pages/JusticaRestaurativa/index'));
 const JusticaRestaurativaAgente = lazy(() => import('./pages/JusticaRestaurativa/Agente'));
 const JusticaRestaurativaWizard = lazy(() => import('./pages/JusticaRestaurativa/Wizard'));
@@ -182,6 +184,26 @@ export const router = createBrowserRouter([
           <ProtectedRoute>
             <Suspense fallback={<LoadingFallback />}>
               <GiftsArea />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'praca',
+        element: (
+          <ProtectedRoute>
+            <Suspense fallback={<LoadingFallback />}>
+              <Needs />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'praca/:id',
+        element: (
+          <ProtectedRoute>
+            <Suspense fallback={<LoadingFallback />}>
+              <NeedDetail />
             </Suspense>
           </ProtectedRoute>
         ),

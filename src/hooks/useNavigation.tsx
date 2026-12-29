@@ -7,6 +7,7 @@ import {
   Bot,
   Wrench,
   Gift,
+  HandHeart,
   Scale
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -46,6 +47,11 @@ export const useNavigation = () => {
       path: '/gifts',
       label: t('gifts.area'),
       icon: <Gift size={20} />,
+    },
+    {
+      path: '/praca',
+      label: t('layout.needs', 'Praça'),
+      icon: <HandHeart size={20} />,
     },
     {
       path: '/ai-agent',

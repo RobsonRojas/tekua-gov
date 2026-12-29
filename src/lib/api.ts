@@ -16,7 +16,8 @@ export type ApiDomain =
   | 'api-sharing'
   | 'api-public'
   | 'api-privacy'
-  | 'api-gifts';
+  | 'api-gifts'
+  | 'api-needs';
 
 class ApiClient {
   /**
