@@ -17,10 +17,10 @@
 
 - [x] 3.1 Testes do componente: nada é criado sem confirmação, falha parcial, nova tentativa e nome ambíguo
 - [x] 3.2 Executar testes, lint dos arquivos alterados e build
-- [ ] 3.3 Testar com uma transcrição real e uma de 100.000 caracteres, e conferir a tela no navegador
+- [x] 3.3 Testar com uma transcrição real e uma de 100.000 caracteres, e conferir a tela no navegador
 
 ## 4. Destaque e legenda
 
 - [x] 4.1 Migração `activities.origin` e gravação em `api-work`
 - [x] 4.2 Cartão destacado em roxo com etiqueta, e legenda de cores no mural
-- [ ] 4.3 Publicar a migração e o `api-work`, e conferir no navegador
+- [x] 4.3 Publicar a migração e o `api-work`, e conferir no navegador
