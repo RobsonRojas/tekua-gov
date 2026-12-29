@@ -25,5 +25,5 @@
 
 - [x] 4.1 Testes dos componentes para as quatro portas
 - [x] 4.2 Executar testes, lint dos arquivos alterados e build
-- [ ] 4.3 Percorrer no navegador cada porta com dois usuários e conferir os saldos
+- [x] 4.3 Percorrer no navegador cada porta com dois usuários e conferir os saldos
 - [x] 4.4 Depois de publicar o backend, restaurar o item "Praça" no menu (`src/hooks/useNavigation.tsx`, rótulo `layout.needs`, ícone `HandHeart`)
