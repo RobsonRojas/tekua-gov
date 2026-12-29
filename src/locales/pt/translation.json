@@ -287,6 +287,11 @@
     "linked": "Protocolo/POP a seguir"
   },
   "work": {
+    "legend": {
+      "title": "Legenda de cores",
+      "meeting": "Criada a partir de reunião",
+      "fromMeeting": "Da reunião"
+    },
     "searchPlaceholder": "Pesquisar em todas as colunas",
     "clearSearch": "Limpar pesquisa",
     "evidenceLinks": "Links (opcional)",

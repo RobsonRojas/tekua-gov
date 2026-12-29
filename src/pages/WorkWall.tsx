@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import WorkWallAssistant from '../components/workwall/WorkWallAssistant';
 import MeetingTranscriptDialog from '../components/workwall/MeetingTranscriptDialog';
+import WorkWallLegend from '../components/workwall/WorkWallLegend';
 import { 
   Add as AddIcon, 
   Refresh as RefreshIcon,
@@ -389,6 +390,8 @@ const WorkWall: React.FC = () => {
           <ChevronRightIcon fontSize="small" />
         </IconButton>
       </Box>
+
+      <WorkWallLegend columns={columnDefs} />
 
       {/* Kanban Board Layout Container */}
       <Box

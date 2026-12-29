@@ -23,6 +23,6 @@ Nenhuma. O assistente do mural (`work-wall-assistant`) continua igual.
 ## Impact
 
 - Frontend: `src/pages/WorkWall.tsx`, novo componente em `src/components/workwall/`, traduções pt e en.
-- Backend: `supabase/functions/ai-handler/` (novo modo de extração). `api-work` sem mudanças.
-- Sem migração de banco nem novas dependências.
+- Backend: `supabase/functions/ai-handler/` (novo modo de extração). `api-work` passa a gravar a origem da atividade.
+- Migração: coluna `activities.origin`. Sem novas dependências.
 - A transcrição é enviada ao Google Gemini, já usado pelo sistema, e pode conter dados pessoais de participantes.

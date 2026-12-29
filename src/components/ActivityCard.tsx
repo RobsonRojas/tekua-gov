@@ -36,6 +36,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../lib/api';
 import { useAuth } from '../context/useAuth';
 import { EvidenceViewerModal } from './common/EvidenceViewerModal';
+import { MEETING_COLOR } from './workwall/originColors';
 
 interface ActivityCardProps {
   activity: any;
@@ -132,6 +133,7 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, onRefresh, highli
   };
 
   const evidenceUrl = activity.evidence?.[0]?.evidence_url;
+  const fromMeeting = activity.origin === 'meeting';
 
   const handleDragStart = (e: React.DragEvent) => {
     e.dataTransfer.setData('application/json', JSON.stringify({
@@ -151,8 +153,8 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, onRefresh, highli
         display: 'flex', 
         flexDirection: 'column', 
         borderRadius: '24px',
-        border: highlighted ? '2px solid #10b981' : '1px solid rgba(255, 255, 255, 0.12)',
-        bgcolor: 'rgba(26, 36, 25, 0.95)',
+        border: highlighted ? '2px solid #10b981' : fromMeeting ? `2px solid ${MEETING_COLOR}` : '1px solid rgba(255, 255, 255, 0.12)',
+        bgcolor: fromMeeting ? 'rgba(46, 30, 66, 0.95)' : 'rgba(26, 36, 25, 0.95)',
         transition: 'transform 0.2s, border-color 0.2s, box-shadow 0.2s',
         boxShadow: highlighted 
           ? '0 0 15px rgba(16, 185, 129, 0.4)' 
@@ -165,7 +167,7 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, onRefresh, highli
         },
         '&:hover': {
           transform: 'translateY(-4px)',
-          borderColor: '#10b981',
+          borderColor: fromMeeting ? MEETING_COLOR : '#10b981',
           boxShadow: '0 6px 18px rgba(16, 185, 129, 0.25)'
         }
       }} 
@@ -243,8 +245,16 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, onRefresh, highli
           </Box>
         </Box>
 
-        {(activity.urgency || activity.importance || activity.category) && (
+        {(activity.urgency || activity.importance || activity.category || fromMeeting) && (
           <Box sx={{ display: 'flex', gap: 0.75, mb: 1, flexWrap: 'wrap' }}>
+            {fromMeeting && (
+              <Chip
+                label={t('work.legend.fromMeeting', 'Da reunião')}
+                size="small"
+                variant="outlined"
+                sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700, borderRadius: '6px', color: '#d8b4fe', borderColor: MEETING_COLOR }}
+              />
+            )}
             {activity.category && (
               <Chip 
                 label={activity.category.name?.[lang] || activity.category.name?.pt || ''} 

@@ -100,6 +100,7 @@ const MeetingTranscriptDialog: React.FC<Props> = ({ onClose, onCreated }) => {
         description: draft.description.trim(),
         rewardAmount: Number(draft.reward),
         type: 'task',
+        origin: 'meeting',
         executorIds: draft.executorIds,
         beneficiaryId: draft.type === 'demand' ? draft.beneficiaryId : null,
       });

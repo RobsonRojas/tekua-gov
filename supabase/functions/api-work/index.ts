@@ -209,7 +209,8 @@ serve(async (req) => {
           projectId = null,
           categoryId = null,
           protocolId = undefined,
-          beneficiaryId = undefined
+          beneficiaryId = undefined,
+          origin = undefined
         } = params
         if (!title || !description) throw new Error('Missing activity title or description')
         
@@ -246,6 +247,15 @@ serve(async (req) => {
         })
 
         if (error) throw new Error(formatReservationError(error.message))
+
+        // Origin only drives the card colour. The activity already exists, so a failure here
+        // is logged instead of thrown (a retry would create it twice).
+        if (origin === 'meeting') {
+          const { error: originError } = await supabaseAdmin
+            .from('activities').update({ origin }).eq('id', activityData.id)
+          if (originError) console.error('api-work: failed to set activity origin', originError.message)
+          else activityData.origin = origin
+        }
 
         // Insert attachments if any
         if (attachments && attachments.length > 0) {

@@ -98,3 +98,18 @@ O sistema SHALL criar somente os rascunhos selecionados, após o membro acionar 
 #### Scenario: Beneficiário não permitido
 - **WHEN** um membro sem perfil de administrador ou conselho tenta indicar outro membro como beneficiário
 - **THEN** o sistema SHALL recusar esse item
+
+### Requirement: Destaque das atividades de reunião
+O mural SHALL destacar, com cor própria e uma etiqueta textual, os cartões das tarefas e demandas criadas por esta ferramenta, em qualquer coluna, e SHALL exibir uma legenda com o significado das cores do mural.
+
+#### Scenario: Cartão criado a partir de reunião
+- **WHEN** uma atividade criada por esta ferramenta aparece no mural
+- **THEN** o cartão SHALL ter a cor de reunião e a etiqueta "Da reunião"
+
+#### Scenario: Cartão criado por outro meio
+- **WHEN** a atividade foi criada por formulário ou pelo assistente
+- **THEN** o cartão SHALL manter a aparência padrão
+
+#### Scenario: Legenda
+- **WHEN** o membro abre o mural
+- **THEN** o sistema SHALL mostrar o significado das cores das colunas, do destaque de reunião e das marcações de urgente e importante

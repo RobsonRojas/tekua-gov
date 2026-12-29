@@ -23,6 +23,8 @@
 - **Criação sequencial** no cliente, uma chamada `createActivity` por item, para o resultado ser individual e a reserva de saldo ser avaliada item a item. Alternativa: endpoint em lote, desnecessário para até 30 itens.
 - **Executores** só para quem já pode atribuí-los nos formulários (administrador ou conselho).
 
+- **Origem gravada em `activities.origin`** (`meeting` ou nulo), definida pelo `api-work` após criar. Falha nessa gravação não desfaz a criação. Isso substitui a previsão de não haver mudança no banco nem no `api-work`. Roxo foi escolhido por não ser usado no mural.
+
 ## Risks / Trade-offs
 
 - [Dados pessoais enviados a terceiro] → aviso com ciência obrigatória, sem armazenamento nem log.

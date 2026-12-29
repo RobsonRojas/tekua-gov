@@ -282,6 +282,11 @@
     "linked": "Protocol/SOP to follow"
   },
   "work": {
+    "legend": {
+      "title": "Color legend",
+      "meeting": "Created from a meeting",
+      "fromMeeting": "From meeting"
+    },
     "searchPlaceholder": "Search all columns",
     "clearSearch": "Clear search",
     "evidenceLinks": "Links (optional)",
