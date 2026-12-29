@@ -3,7 +3,7 @@ import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "https://es
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4"
 import { checkRateLimit, getResponseHeaders } from "../_shared/security.ts"
 import { AssistantMode, DRAFT_TOOL_NAME, WORK_WALL_GUIDE, functionDeclarationsFor, validateActivityDraft } from "./workWall.ts"
-import { EXTRACTION_SYSTEM_PROMPT, checkTranscript, extractionDeclaration, findExtractionCall, parseExtraction, wrapTranscript } from "./meetingExtraction.ts"
+import { EXTRACTION_SYSTEM_PROMPT, checkTranscript, extractionDeclaration, extractionModels, findExtractionCall, parseExtraction, wrapTranscript } from "./meetingExtraction.ts"
 
 const corsHeaders = getResponseHeaders();
 
@@ -54,8 +54,7 @@ async function extractMeeting(supabaseClient: any, apiKey: string, userId: strin
     .from('governance_settings').select('default_ai_model').eq('id', 'current').single()
   const preferred = settings?.default_ai_model || 'gemini-1.5-flash'
   const fallbacks = await getFallbackModels(apiKey)
-  // Poucas tentativas: cada uma processa a transcrição inteira.
-  const models = [preferred, ...fallbacks.filter((m) => m !== preferred)].slice(0, 3)
+  const models = extractionModels(preferred, fallbacks)
   const genAI = new GoogleGenerativeAI(apiKey)
 
   for (const modelName of models) {

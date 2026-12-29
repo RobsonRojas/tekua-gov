@@ -1,6 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.168.0/testing/asserts.ts"
 import {
-  checkTranscript, findExtractionCall, parseExtraction, wrapTranscript,
+  checkTranscript, extractionModels, findExtractionCall, parseExtraction, wrapTranscript,
   EXTRACTION_TOOL_NAME, MAX_ITEMS, MAX_TRANSCRIPT,
 } from "./meetingExtraction.ts"
 
@@ -35,4 +35,11 @@ Deno.test("resposta inválida ou sem chamada de ferramenta", () => {
   assertEquals(findExtractionCall(undefined), null)
   const call = { name: EXTRACTION_TOOL_NAME, args: {} }
   assertEquals(findExtractionCall([{}, { functionCall: call }]), call)
+})
+
+Deno.test("só modelos de texto da linha flash, sem prévias", () => {
+  const available = ["gemini-omni-flash-preview", "gemini-2.5-flash", "gemini-3.6-flash", "gemini-2.5-flash-image", "gemini-2.5-pro"]
+  assertEquals(extractionModels("gemini-1.5-flash", available), [
+    "gemini-1.5-flash", "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.6-flash", "gemini-2.5-flash",
+  ])
 })

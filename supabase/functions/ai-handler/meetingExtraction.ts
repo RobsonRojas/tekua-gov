@@ -107,6 +107,17 @@ export function parseExtraction(args: unknown, transcript: string): MeetingDraft
   return drafts
 }
 
+const TEXT_FLASH = /^gemini-\d+(\.\d+)?-flash(-lite)?$/
+
+/**
+ * Modelos a tentar, em ordem. A lista da API inclui modelos de imagem, áudio e prévias sem cota,
+ * por isso só entram o configurado, os apelidos `latest` e as versões estáveis de texto da linha flash.
+ */
+export function extractionModels(preferred: string, available: string[], limit = 6): string[] {
+  const stable = available.filter((m) => TEXT_FLASH.test(m)).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))
+  return [...new Set([preferred, 'gemini-flash-latest', 'gemini-flash-lite-latest', ...stable])].slice(0, limit)
+}
+
 /** Procura a chamada da ferramenta em todas as partes da resposta. */
 export function findExtractionCall(parts: Array<{ functionCall?: { name: string; args: unknown } }> | undefined) {
   return parts?.find((part) => part.functionCall?.name === EXTRACTION_TOOL_NAME)?.functionCall ?? null
