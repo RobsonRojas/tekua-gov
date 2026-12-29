@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { apiClient } from '../lib/api';
 import { useAuth } from '../context/useAuth';
+import ShareNeedButton from '../components/needs/ShareNeedButton';
 import {
   acceptedDoors, doorLabel, formatBrl, needErrorText, statusName,
   type Door, type Need, type NeedOffer,
@@ -56,6 +57,7 @@ const NeedDetail: React.FC = () => {
   if (!need) {
     return (
       <Container maxWidth="md" sx={{ py: 3 }}>
+        <Button onClick={() => navigate('/praca')} sx={{ mb: 1 }}>{t('needs.back', 'Voltar à Praça')}</Button>
         {error && <Alert severity="error">{error}</Alert>}
       </Container>
     );
@@ -98,6 +100,9 @@ const NeedDetail: React.FC = () => {
             <strong>{t('needs.provider', 'Quem atende')}:</strong> {need.provider.full_name ?? someone}
           </Typography>
         )}
+        <Box sx={{ mt: 1.5 }}>
+          <ShareNeedButton needId={need.id} />
+        </Box>
       </Paper>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}

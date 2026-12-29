@@ -4,8 +4,10 @@ import {
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { Eye } from 'lucide-react';
 import { apiClient } from '../lib/api';
 import PublishNeedDialog from '../components/needs/PublishNeedDialog';
+import ShareNeedButton from '../components/needs/ShareNeedButton';
 import {
   acceptedDoors, doorLabel, doorName, needErrorText, statusName,
   type Door, type Need, type NeedStatus,
@@ -94,7 +96,12 @@ const Needs: React.FC = () => {
             <Stack direction="row" flexWrap="wrap" gap={1} sx={{ mb: 1 }}>
               {acceptedDoors(need).map((d) => <Chip key={d} variant="outlined" size="small" label={doorLabel(need, d, t)} />)}
             </Stack>
-            <Button size="small" onClick={() => navigate(`/praca/${need.id}`)}>{t('needs.open', 'Ver pedido')}</Button>
+            <Stack direction="row" flexWrap="wrap" alignItems="flex-start" gap={1}>
+              <Button size="small" variant="contained" startIcon={<Eye size={16} />} onClick={() => navigate(`/praca/${need.id}`)}>
+                {t('needs.open', 'Visualizar')}
+              </Button>
+              <ShareNeedButton needId={need.id} />
+            </Stack>
           </Paper>
         ))}
       </Stack>

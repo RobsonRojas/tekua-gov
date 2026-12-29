@@ -731,6 +731,9 @@
     "ingratitudePrivate": "Ingratitude (always private)"
   },
   "needs": {
+    "share": "Share",
+    "linkCopied": "Link copied",
+    "copyManually": "Could not copy. Copy the link below:",
     "title": "Needs Square",
     "intro": "Ask for help and say how you can give back: Gift, Surreal, Real or Dual Price.",
     "new": "Post a need",
@@ -741,7 +744,7 @@
     "any": "All",
     "empty": "No requests found.",
     "someone": "A member",
-    "open": "View request",
+    "open": "View",
     "supplies": "supplies",
     "labour": "labour",
     "door": {

@@ -736,6 +736,9 @@
     "ingratitudePrivate": "Ingratidão (sempre privada)"
   },
   "needs": {
+    "share": "Compartilhar",
+    "linkCopied": "Link copiado",
+    "copyManually": "Não foi possível copiar. Copie o link abaixo:",
     "title": "Praça das Necessidades",
     "intro": "Peça ajuda e diga como aceita retribuir: Dádiva, Surreal, Real ou Preço Duplo.",
     "new": "Publicar necessidade",
@@ -746,7 +749,7 @@
     "any": "Todas",
     "empty": "Nenhum pedido encontrado.",
     "someone": "Um membro",
-    "open": "Ver pedido",
+    "open": "Visualizar",
     "supplies": "insumos",
     "labour": "mão de obra",
     "door": {
