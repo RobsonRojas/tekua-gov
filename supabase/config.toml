@@ -32,3 +32,7 @@ entrypoint = "./functions/api-external-emails/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/api-external-emails/*.html" ]
+
+# Autentica no próprio código (service role ou NOTIFY_ENGINE_SECRET, que não é um JWT)
+[functions.notify-engine]
+verify_jwt = false

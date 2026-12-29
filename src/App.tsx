@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { PWAProvider } from './context/PWAContext';
 import { useTranslation } from 'react-i18next';
+import PushSubscriptionSync from './components/PushSubscriptionSync';
 import ConsentGuard from './components/auth/ConsentGuard';
 import router from './router';
 
@@ -21,6 +22,7 @@ const App: React.FC = () => {
       <ThemeContextProvider>
         <CssBaseline />
         <AuthProvider>
+          <PushSubscriptionSync />
           <NotificationProvider>
             <ConsentGuard>
               <RouterProvider router={router} />

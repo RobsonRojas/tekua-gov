@@ -3,6 +3,7 @@ import type { User, Session } from '@supabase/supabase-js';
 import i18n from 'i18next';
 import { apiClient } from '../lib/api';
 import { supabase } from '../lib/supabase';
+import { removePushSubscription } from '../lib/push';
 import { useThemeContext } from './ThemeContext';
 import type { PaletteMode } from '@mui/material';
 import type { Profile } from '../utils/memberUtils';
@@ -196,6 +197,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signOut = async () => {
+    // Precisa da sessão ativa, por isso vem antes do signOut
+    await removePushSubscription();
     await supabase.auth.signOut();
   };
 

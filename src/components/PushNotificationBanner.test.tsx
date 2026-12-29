@@ -81,4 +81,18 @@ describe('PushNotificationBanner', () => {
     render(<PushNotificationBanner />);
     expect(screen.getByText('Test error message')).toBeInTheDocument();
   });
+
+  it('continua visível para tentar de novo quando o salvamento falha', () => {
+    vi.mocked(usePushNotifications).mockReturnValue({
+      permission: 'granted',
+      subscribeUser: vi.fn(),
+      isSubscribing: false,
+      error: 'db error',
+    });
+
+    render(<PushNotificationBanner />);
+
+    expect(screen.getByText('db error')).toBeInTheDocument();
+    expect(screen.getByRole('button')).toBeEnabled();
+  });
 });

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { apiClient } from '../lib/api';
+import { savePushSubscription } from '../lib/push';
 import { useAuth } from '../context/useAuth';
 
 export function usePushNotifications() {
@@ -13,22 +13,6 @@ export function usePushNotifications() {
       setPermission(Notification.permission);
     }
   }, []);
-
-  // Utility to convert VAPID public key to Uint8Array
-  const urlBase64ToUint8Array = (base64String: string) => {
-    const padding = '='.repeat((4 - base64String.length % 4) % 4);
-    const base64 = (base64String + padding)
-      .replace(/-/g, '+')
-      .replace(/_/g, '/');
-
-    const rawData = window.atob(base64);
-    const outputArray = new Uint8Array(rawData.length);
-
-    for (let i = 0; i < rawData.length; ++i) {
-      outputArray[i] = rawData.charCodeAt(i);
-    }
-    return outputArray;
-  };
 
   const subscribeUser = async () => {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
@@ -53,39 +37,7 @@ export function usePushNotifications() {
         throw new Error('Permission not granted for Notification');
       }
 
-      // Wait for service worker to be ready
-      const registration = await navigator.serviceWorker.ready;
-
-      // Ensure VAPID key is configured
-      const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-      if (!vapidPublicKey) {
-        throw new Error('VAPID public key is not configured.');
-      }
-
-      const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
-
-      // Subscribe to Push Manager
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: convertedVapidKey
-      });
-
-      // Extract details
-      const subJSON = subscription.toJSON();
-      if (!subJSON.endpoint || !subJSON.keys?.auth || !subJSON.keys?.p256dh) {
-        throw new Error('Invalid subscription format.');
-      }
-
-      // Save to Supabase via API
-      const { error: apiError } = await apiClient.invoke('api-notifications', 'subscribePush', {
-        endpoint: subJSON.endpoint,
-        authKey: subJSON.keys.auth,
-        p256dhKey: subJSON.keys.p256dh
-      });
-
-      if (apiError) {
-        throw new Error(apiError);
-      }
+      await savePushSubscription();
 
       setIsSubscribing(false);
       return true;

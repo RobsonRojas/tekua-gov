@@ -8,8 +8,9 @@ const PushNotificationBanner: React.FC = () => {
   const { t } = useTranslation();
   const { permission, subscribeUser, isSubscribing, error } = usePushNotifications();
 
-  // We only want to show the banner if the user hasn't made a choice yet
-  if (permission !== 'default') {
+  // Mostra enquanto o usuário não decidiu, ou se a ativação falhou e pode ser repetida
+  const canRetry = Boolean(error) && permission === 'granted';
+  if (permission !== 'default' && !canRetry) {
     return null;
   }
 

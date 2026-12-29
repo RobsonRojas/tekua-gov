@@ -32,17 +32,31 @@ serve(async (req) => {
 
         const { data, error } = await supabaseClient
           .from('push_subscriptions')
-          .upsert({ 
-            user_id: user.id, 
-            endpoint, 
-            auth: authKey, 
-            p256dh: p256dhKey,
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'endpoint' })
+          .upsert({
+            user_id: user.id,
+            endpoint,
+            auth_key: authKey,
+            p256dh_key: p256dhKey
+          }, { onConflict: 'user_id,endpoint', ignoreDuplicates: true })
           .select()
 
         if (error) throw error
         responseData = data
+        break
+      }
+
+      case 'unsubscribePush': {
+        const { endpoint } = params
+        if (!endpoint) throw new Error('Missing subscription endpoint')
+
+        const { error } = await supabaseClient
+          .from('push_subscriptions')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('endpoint', endpoint)
+
+        if (error) throw error
+        responseData = { success: true }
         break
       }
 

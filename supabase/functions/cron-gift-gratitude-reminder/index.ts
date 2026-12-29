@@ -47,7 +47,7 @@ serve(async (req) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${Deno.env.get('SUPABASE_ANON_KEY') ?? ''}`
+          'Authorization': `Bearer ${serviceKey ?? ''}`
         },
         body: JSON.stringify({
           event: 'gift.gratitude_reminder',

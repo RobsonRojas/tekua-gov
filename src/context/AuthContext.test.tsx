@@ -3,6 +3,7 @@ import { AuthProvider } from './AuthContext';
 import { useAuth } from './useAuth';
 import { supabase } from '../lib/supabase';
 import { apiClient } from '../lib/api';
+import { removePushSubscription } from '../lib/push';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import i18n from 'i18next';
 import React from 'react';
@@ -12,6 +13,10 @@ vi.mock('../lib/api', () => ({
   apiClient: {
     invoke: vi.fn().mockResolvedValue({ data: null, error: null })
   }
+}));
+
+vi.mock('../lib/push', () => ({
+  removePushSubscription: vi.fn().mockResolvedValue(undefined),
 }));
 
 // Mocking i18next
@@ -54,6 +59,9 @@ describe('AuthContext', () => {
     });
     
     expect(supabase.auth.signOut).toHaveBeenCalled();
+    // O dispositivo é desvinculado enquanto a sessão ainda existe
+    expect(vi.mocked(removePushSubscription).mock.invocationCallOrder[0])
+      .toBeLessThan(vi.mocked(supabase.auth.signOut).mock.invocationCallOrder[0]);
   });
 
   it('should update language and call i18n and supabase when user is logged in', async () => {

@@ -85,7 +85,7 @@ describe('custom-sw push handler', () => {
     expect(options).toMatchObject({
       body: 'Corpo',
       icon: '/pwa-192x192.png',
-      badge: '/favicon.ico',
+      badge: '/badge-96x96.png',
       data: { url: '/work' },
     });
   });

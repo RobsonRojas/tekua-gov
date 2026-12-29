@@ -1,14 +1,14 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { usePushNotifications } from './usePushNotifications';
-import { supabase } from '../lib/supabase';
+import { apiClient } from '../lib/api';
 import { useAuth } from '../context/useAuth';
 
-vi.mock('../lib/supabase', () => ({
-  supabase: {
-    from: vi.fn().mockReturnThis(),
-    upsert: vi.fn().mockResolvedValue({ error: null }),
-  },
+// O setup global simula este hook; aqui testamos o real
+vi.unmock('../hooks/usePushNotifications');
+
+vi.mock('../lib/api', () => ({
+  apiClient: { invoke: vi.fn().mockResolvedValue({ data: null, error: null }) },
 }));
 
 vi.mock('../context/useAuth', () => ({
@@ -40,6 +40,7 @@ describe('usePushNotifications Hook', () => {
       value: {
         ready: Promise.resolve({
           pushManager: {
+            getSubscription: vi.fn().mockResolvedValue(null),
             subscribe: vi.fn().mockResolvedValue({
               toJSON: () => ({
                 endpoint: 'https://push.example.com/endpoint123',
@@ -56,7 +57,7 @@ describe('usePushNotifications Hook', () => {
     });
 
     // Provide a fake base64 string for VAPID
-    import.meta.env.VITE_VAPID_PUBLIC_KEY = 'QkNCZUs5LTJueE1EVy14WkJ0eHhRSWp3S2dGX2w0UG1PakhxbkFxakdoYzVmR09UZzhuQXNQMEQ0aWlwT2hYNDRsR2VRS3h5QUHUNlJQMWxIUUpZUWVNPQ==';
+    import.meta.env.VITE_VAPID_PUBLIC_KEY = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
   });
 
   afterEach(() => {
@@ -73,7 +74,7 @@ describe('usePushNotifications Hook', () => {
     expect(result.current.permission).toBe('default');
   });
 
-  it('subscribes successfully and saves to supabase', async () => {
+  it('subscribes successfully and saves through the API', async () => {
     const { result } = renderHook(() => usePushNotifications());
 
     let success;
@@ -83,16 +84,24 @@ describe('usePushNotifications Hook', () => {
 
     expect(success).toBe(true);
     expect(global.Notification.requestPermission).toHaveBeenCalled();
-    expect(supabase.from).toHaveBeenCalledWith('push_subscriptions');
-    expect(supabase.from('push_subscriptions').upsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        user_id: 'test-user-123',
-        endpoint: 'https://push.example.com/endpoint123',
-        auth_key: 'auth-key-mock',
-        p256dh_key: 'p256dh-key-mock',
-      }),
-      expect.anything()
-    );
+    expect(apiClient.invoke).toHaveBeenCalledWith('api-notifications', 'subscribePush', {
+      endpoint: 'https://push.example.com/endpoint123',
+      authKey: 'auth-key-mock',
+      p256dhKey: 'p256dh-key-mock',
+    });
+  });
+
+  it('reports the error when saving fails', async () => {
+    vi.mocked(apiClient.invoke).mockResolvedValueOnce({ data: null, error: 'db error' });
+    const { result } = renderHook(() => usePushNotifications());
+
+    let success;
+    await act(async () => {
+      success = await result.current.subscribeUser();
+    });
+
+    expect(success).toBe(false);
+    expect(result.current.error).toBe('db error');
   });
 
   it('returns false if permission is denied', async () => {
@@ -107,6 +116,6 @@ describe('usePushNotifications Hook', () => {
 
     expect(success).toBe(false);
     expect(result.current.error).toBe('Permission not granted for Notification');
-    expect(supabase.from('push_subscriptions').upsert).not.toHaveBeenCalled();
+    expect(apiClient.invoke).not.toHaveBeenCalled();
   });
 });
