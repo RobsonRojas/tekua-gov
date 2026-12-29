@@ -9,4 +9,4 @@
 
 - [x] 2.1 Testes do botão (cópia e falha) e do card (navegação)
 - [x] 2.2 Executar os testes da Praça, lint dos arquivos alterados e build
-- [ ] 2.3 No navegador, abrir um link copiado com e sem sessão
+- [x] 2.3 No navegador, abrir um link copiado com e sem sessão
