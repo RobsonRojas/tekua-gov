@@ -19,7 +19,11 @@ Estado de produção, consultado em 2026-12-29 (ver proposal.md - Why):
 1. **Ajustar o código ao esquema, não o esquema ao código.** Usar `auth_key`/`p256dh_key` e `onConflict: 'user_id,endpoint'` com `ignoreDuplicates`, o que dispensa política de UPDATE. Alternativa: renomear colunas por migração, mais arriscada e sem ganho.
 2. **Autenticação no próprio `notify-engine`.** Aceita `SUPABASE_SERVICE_ROLE_KEY` (funções internas) ou um `NOTIFY_ENGINE_SECRET` dedicado (gatilhos). Assim a service role não precisa ser gravada no banco. Alternativa: `verify_jwt = true`, que ainda aceita a chave anônima.
 3. **Configuração dos gatilhos no Vault.** Uma migração cria uma função única que lê `notify_engine_url` e `notify_engine_secret` e faz o `net.http_post`; os dois gatilhos passam a usá-la. Alternativa: `ALTER DATABASE SET app.settings.*`, normalmente sem permissão no Supabase hospedado.
-4. **Remover `tr_notify_on_activity_update`.** O `notify-engine` já cria o aviso no app para demanda assumida e concluída.
+4. **Remover `tr_notify_on_activity_update`.** O `notify-engine` já cria o aviso no app para demanda assumida e concluída. Para não perder nem criar avisos errados, o mapeamento de eventos passa a ser:
+   - inserção `open` → `activity.created`; inserção `completed` (contribuição registrada) não envia nada, pois anunciaria uma demanda já feita;
+   - qualquer passagem para `completed` → `activity.completed` (a conclusão atual vai direto de `in_progress`);
+   - `open` → `in_progress`, ou executor definido por edição → `activity.claimed`.
+   O gatilho removido também avisava "Trabalho Confirmado" quando uma demanda em validação era rejeitada; isso deixa de existir. Os links `/work`, rota inexistente, passam a `/tasks/<id>`.
 5. **Renovação no nível do app autenticado**, não no banner, que só existe na Home.
 6. **Remover os `screenshots` do manifest.** São opcionais; capturas reais podem voltar depois.
 
@@ -27,7 +31,7 @@ Estado de produção, consultado em 2026-12-29 (ver proposal.md - Why):
 
 - [`web-push` via esm.sh pode falhar no Deno] → confirmado na publicação: `notify-engine` e `cron-rewards-notify` não iniciavam (`BOOT_ERROR`); ambos passam a usar `npm:web-push@3.6.7`. O envio real ainda precisa ser testado.
 - [Chave privada pode não formar par com a pública] → mesmo teste; se não formar, gerar novo par e atualizar Vercel e Supabase.
-- [Ligar gatilhos envia e-mail e push a todos os membros em demanda sem executor e em recibo de Surreais] → é o comportamento já especificado; ligar por último, avisando os membros.
+- [Ligar gatilhos envia e-mail e push a todos em demanda sem executor, e push em cada recibo de Surreais] → o recibo fica sem e-mail para conter o volume; ligar por último, avisando os membros.
 - [Fluxos sem aviso após remover o gatilho antigo] → conferir as transições de status antes de removê-lo.
 
 ## Migration Plan

@@ -18,6 +18,14 @@ Eventos de atividades e de recibo de Surreais SHALL chegar ao motor de notifica�
 - **WHEN** uma demanda é assumida
 - **THEN** o solicitante recebe um push e exatamente um aviso no app
 
+#### Scenario: Conclusão direta
+- **WHEN** uma demanda em andamento é concluída
+- **THEN** os executores recebem o aviso de conclusão
+
+#### Scenario: Contribuição registrada
+- **WHEN** alguém registra um trabalho já concluído
+- **THEN** ele não é anunciado aos membros como nova demanda
+
 #### Scenario: Configuração ausente
 - **WHEN** o endereço ou a credencial do motor não estão configurados no banco
 - **THEN** a transação é concluída e um alerta é registrado

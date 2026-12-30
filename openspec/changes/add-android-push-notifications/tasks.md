@@ -21,11 +21,11 @@
 
 - [x] 4.1 Criar os secrets `VAPID_PUBLIC_KEY` e `NOTIFY_ENGINE_SECRET`
 - [x] 4.2 Publicar as funções (chamadores antes do `notify-engine`) e o frontend
-- [ ] 4.3 Ativar notificações em um Android, enviar um evento de teste a um único usuário e conferir entrega, ícone e clique
+- [x] 4.3 Ativar notificações em um Android, enviar um evento de teste a um único usuário e conferir entrega, ícone e clique
 
 ## 5. Gatilhos do banco
 
-- [ ] 5.1 Conferir que o `notify-engine` cobre as transições atendidas por `tr_notify_on_activity_update`
-- [ ] 5.2 Escrever a migração: função de envio lendo o Vault, gatilhos de atividades e recibo usando-a, remoção do gatilho duplicado
-- [ ] 5.3 Criar os segredos no Vault e aplicar a migração com `supabase db query --remote -f`
+- [x] 5.1 Conferir que o `notify-engine` cobre as transições atendidas por `tr_notify_on_activity_update`
+- [x] 5.2 Escrever a migração: função de envio lendo o Vault, gatilhos de atividades e recibo usando-a, remoção do gatilho duplicado
+- [x] 5.3 Publicar o `notify-engine` (links corrigidos), gerar novo `NOTIFY_ENGINE_SECRET`, gravá-lo com a URL no Vault e aplicar a migração com `supabase db query --remote -f`
 - [ ] 5.4 Validar demanda assumida: um push e um único aviso no app
