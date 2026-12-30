@@ -3,29 +3,29 @@
 ## Purpose
 Permite que todos os membros cadastrados recebam notifica��es no aplicativo e por email quando outro membro recebe surreais, incentivando reconhecimento social e engajamento comunit�rio.
 ## Requirements
-### Requirement: Broadcast de notifica��o quando surreais s�o recebidos
-O sistema SHALL disparar uma notifica��o broadcast para todos os membros cadastrados quando um membro recebe uma transa��o de surreais (recebimento).
+### Requirement: Broadcast de recibo de Surreais sem e-mail
+O sistema SHALL avisar os membros, no app e por push, quando um membro recebe Surreais em uma transferência, e MUST NOT enviar e-mail.
 
-#### Scenario: Disparo de notifica��o ao receber surreais
-- **WHEN** uma nova transa��o com `from_id` NOT NULL (recebimento, n�o minting) � criada na tabela `transactions`
-- **THEN** o sistema SHALL criar notifica��es na tabela `notifications` para cada membro cadastrado (exceto o remetente), com tipo `surreal_receipt`
+#### Scenario: Aviso no app
+- **WHEN** uma transação com `from_id` preenchido (não é emissão) é criada
+- **THEN** o sistema SHALL criar um aviso do tipo `surreal_receipt` para cada membro, exceto remetente e destinatário
 
-#### Scenario: Notifica��o inclui dados estruturados
-- **WHEN** uma notifica��o de tipo `surreal_receipt` � criada
-- **THEN** o payload SHALL incluir: `transactionId`, `amount`, `senderName`, `recipientName`, `description`, `createdAt`
+#### Scenario: Dados estruturados
+- **WHEN** um aviso `surreal_receipt` é criado
+- **THEN** ele SHALL incluir `transactionId`, `amount`, `senderName`, `recipientName`, `description` e `createdAt`
 
-#### Scenario: Email transacional � enviado
-- **WHEN** uma notifica��o de tipo `surreal_receipt` � criada
-- **THEN** o sistema SHALL enviar um email transacional para cada membro listando quem ganhou surreais, o valor, e um link para a p�gina de recibo compartilhado
+#### Scenario: Entrega sem e-mail
+- **WHEN** um aviso `surreal_receipt` é criado
+- **THEN** o sistema SHALL enviar push aos dispositivos inscritos desses membros, sem enviar e-mail
 
-### Requirement: Notifica��o aponta para p�gina de recibo compartilhado
-O sistema SHALL incluir um link que abre a p�gina de recibo compartilhado quando a notifica��o � clicada.
+### Requirement: Recibo compartilhado aberto pelo aviso
+O sistema SHALL abrir a página de recibo compartilhado quando o aviso ou o push do recibo é acionado.
 
-#### Scenario: Link em notifica��o app
-- **WHEN** um membro clica em uma notifica��o `surreal_receipt` no aplicativo
-- **THEN** o navegador SHALL navegar para `/share/surreal/:transactionId` exibindo os detalhes do recebimento
+#### Scenario: Aviso no app
+- **WHEN** um membro clica em um aviso `surreal_receipt`
+- **THEN** o app SHALL navegar para `/share/surreal/:transactionId`
 
-#### Scenario: Link em email
-- **WHEN** um membro clica no link no email de notifica��o
-- **THEN** o navegador SHALL abrir `/share/surreal/:transactionId` no portal
+#### Scenario: Push
+- **WHEN** um membro toca no push do recibo
+- **THEN** o app SHALL abrir `/share/surreal/:transactionId`
 
